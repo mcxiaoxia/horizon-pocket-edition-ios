@@ -509,9 +509,18 @@ impl Language {
     pub fn load(sources: &[&dyn ResourceSource], code: &str) -> Self {
         let crate_files = CRATE_FILES.get().copied().unwrap_or_default();
         let mut language = Self::load_with(sources, code, crate_files);
-        // iOS: this port is Horizon Pocket Edition, which the strings that name the app say;
-        // the credits keep naming Starling.
+        // iOS: translate Horizon's own interface to Simplified Chinese without changing
+        // Minecraft's selected language. Only Horizon's namespace is overlaid; vanilla
+        // Minecraft strings continue to come from the language the player selected.
         if cfg!(target_os = "ios") {
+            let chinese = Self::load_with(sources, "zh_cn", crate_files);
+            for (key, value) in chinese.map {
+                if key.starts_with("horizon.") {
+                    language.map.insert(key, value);
+                }
+            }
+            // This port is Horizon Pocket Edition, which the strings that name the app say;
+            // the credits keep naming Starling.
             for (key, value) in &mut language.map {
                 if !key.starts_with("starling.credits") && value.contains("Starling") {
                     *value = value.replace("Starling", "Horizon PE");
