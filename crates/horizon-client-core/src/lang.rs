@@ -506,6 +506,7 @@ impl Language {
     /// ClientLanguage.loadFrom: en_us first, then the selected language, each
     /// from every namespace and every source in priority order (later sources
     /// override).
+    // iOS Horizon UI localization: keep the selected Minecraft language intact.
     pub fn load(sources: &[&dyn ResourceSource], code: &str) -> Self {
         let crate_files = CRATE_FILES.get().copied().unwrap_or_default();
         let mut language = Self::load_with(sources, code, crate_files);
