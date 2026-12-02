@@ -14,7 +14,7 @@ run-name: iOS · ${{ inputs.mods && format('native mods {0} · ', inputs.mods) |
 # this one with them, and names the .ipa's artifact.
 on:
   push:
-    branches: [main]
+    branches: [main, chinese-horizon-ui]
   workflow_dispatch:
     inputs:
       deliver:
@@ -367,7 +367,7 @@ jobs:
           print(f'{len(names)} entries, none of them Mojang files')
           PY
       - uses: actions/upload-artifact@v4
-        if: ${{ inputs.deliver || inputs.mods || inputs.catalog_mods }}
+        if: ${{ github.event_name == 'push' || inputs.deliver || inputs.mods || inputs.catalog_mods }}
         with:
           name: ${{ inputs.artifact || format('horizon-pe-ios-{0}{1}', github.run_number, (inputs.mods || inputs.catalog_mods) && '-native-mods' || '') }}
           path: HorizonPE-iOS-unsigned.ipa
